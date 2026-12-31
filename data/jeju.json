@@ -1,0 +1,23 @@
+{
+  "note": "제주특별자치도 실제 공개 자료. 관로 하나하나가 아니라 제주 전체 또는 사업 단위 합계다. 샘플 관로(pipes.json)의 평가에는 쓰지 않는다. 연장 m, 금액 억 원, 비율 %",
+  "length": { "year": 2024, "src": "pipe", "jeju": { "도수관": 76578, "송수관": 502994, "배수관": 2008481, "급수관": 3331818 }, "nation": { "도수관": 1812838, "송수관": 9684881, "배수관": 146733600, "급수관": 85616893 } },
+  "revenue": { "year": 2023, "src": "plan", "jeju": 54.2, "nation": 86.3, "nationSrc": "stat", "goal": 85, "goalYear": 2035 },
+  "leak": { "year": 2024, "src": "loss", "jeju": 1, "nation": 0.2 },
+  "renew": { "year": 2024, "src": "main", "length": 25869, "rate": 1.3 },
+  "gis": { "year": 2024, "src": "gis", "rate": 79.7 },
+  "old": { "src": "fund", "length": 1316, "total": 4833, "rate": 27.2, "cost": 5629 },
+  "unitCase": { "name": "신규 노후 상수관망 정비 4개 사업", "src": "fund", "cost": 1836, "km": 295.2, "parts": [["영평 중블록", 75.1], ["동홍·삼매봉 중블록", 71.2], ["사라·별도봉 중블록", 71.0], ["남원 대블록", 77.9]] },
+  "benefitCase": { "name": "동지역(서부) 현대화사업", "area": "오라동·연동·노형동", "src": "result", "period": "2020~2025년", "cost": 698, "benefit": 128, "before": 44.2, "after": 89 },
+  "projects": [["동지역(서부) 현대화사업", "2020~2025년", 698, 59.4], ["애월읍 노후상수관망 정비", "2023~2026년", 249, null], ["구좌·성산 노후상수관망 정비", "2024~2029년", 460, null], ["신규 4개 사업(영평, 동홍·삼매봉, 사라·별도봉, 남원)", "2030년까지", 1836, 295.2]],
+  "sources": {
+    "pipe": ["한국수자원공사 국가상수도 관로 현황(2024)", "https://www.data.go.kr/data/15118020/fileData.do"],
+    "main": ["한국수자원공사 국가상수도 배수관(2024)", "https://www.data.go.kr/data/15118043/fileData.do"],
+    "loss": ["한국수자원공사 국가상수도 물손실 관리(2024)", "https://www.data.go.kr/data/15118035/fileData.do"],
+    "gis": ["한국수자원공사 국가상수도 GIS 구축 현황(2024)", "https://www.data.go.kr/data/15118051/fileData.do"],
+    "plan": ["헤드라인제주, 제주 상수도관 정비사업 추진(2025)", "https://www.headlinejeju.co.kr/news/articleView.html?idxno=562458"],
+    "fund": ["헤드라인제주, 노후 상수관망 정비 국비 확보(2024.10)", "https://www.headlinejeju.co.kr/news/articleView.html?idxno=555323"],
+    "result": ["제주도민일보, 동지역 현대화사업 성과(2025.11)", "https://www.jejudomin.co.kr/news/articleView.html?idxno=315382"],
+    "west": ["헤드라인제주, 제주 유수율 목표와 동지역 사업 계획", "https://www.headlinejeju.co.kr/news/articleView.html?idxno=536198"],
+    "stat": ["워터저널, 2024년 상수도 통계", "https://www.waterjournal.co.kr/news/articleView.html?idxno=85573"]
+  }
+}
