@@ -5,6 +5,7 @@ import { blank, st, keep, SIGS, match, active } from './state.js';
 import { blockName } from './parts.js';
 import { PAGES, pipe, blockPage, store } from './pages.js';
 import { exportCsv } from './csv.js';
+import { tourFirst } from './tour.js';
 
 /* ── 그리기 ── */
 const route = () => { const [, p = '', id] = location.hash.split('/'); let d = ''; try { d = decodeURIComponent(id || ''); } catch { d = id; } return { p, id: d }; };
@@ -97,4 +98,4 @@ let listY = 0, was = '';
 addEventListener('scroll', () => { if (was === 'list') listY = scrollY; }, { passive: true });
 addEventListener('hashchange', () => { const from = was, p = route().p; was = ''; tip.hidden = true; render(); $('#main').focus({ preventScroll: true });
   scrollTo(0, from === 'pipe' && p === 'list' ? listY : 0); was = p; });
-render(); was = route().p;
+render(); was = route().p; tourFirst();
