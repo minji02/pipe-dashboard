@@ -11,7 +11,7 @@
 <a class="skip" href="#main" id="skip">본문으로 이동</a>
 <aside class="side" id="side">
   <button class="fold" id="fold" aria-controls="nav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span></span></button>
-  <a class="brand" href="#/"><b>정비 필요성 평가</b><span>제주시 모의<br>지방상수도 현대화사업</span></a>
+  <a class="brand" href="#/"><b>정비 필요성 평가</b><span>구좌·성산 모의<br>지방상수도 현대화사업</span></a>
   <nav aria-label="주 메뉴" id="nav"></nav>
   <footer id="foot"></footer>
 </aside>
@@ -21,9 +21,12 @@
 <section class="fp" id="fp" aria-label="필터" hidden>
   <div class="fields">
     <div class="fld find" id="findw"><label for="q">검색</label><div class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="text" placeholder="관로번호, 위치" autocomplete="off"></div></div>
-    <div class="fld" id="sigw"><label for="f-sig">신호</label><select class="sel" id="f-sig"></select></div>
     <div class="fld" id="gradew"><label for="f-grade">결과 등급</label><select class="sel" id="f-grade"></select></div>
     <div class="fld"><label for="f-block">블록</label><select class="sel" id="f-block"></select></div>
+    <button class="btn" id="more" aria-expanded="false" aria-controls="fmore"><span>상세 필터</span><i></i></button>
+  </div>
+  <div class="fields" id="fmore" hidden>
+    <div class="fld" id="sigw"><label for="f-sig">신호</label><select class="sel" id="f-sig"></select></div>
     <div class="fld" id="matw"><label for="f-mat">관종</label><select class="sel" id="f-mat"></select></div>
     <div class="fld rg" role="group" aria-labelledby="l-d"><span class="t" id="l-d">관경</span><div class="range"><input id="f-dmin" type="number" inputmode="numeric" min="0" placeholder="최소" aria-label="관경 최소 (mm)"><span>~</span><input id="f-dmax" type="number" inputmode="numeric" min="0" placeholder="최대" aria-label="관경 최대 (mm)"><span>mm</span></div></div>
     <div class="fld rg" role="group" aria-labelledby="l-a"><span class="t" id="l-a">연식</span><div class="range"><input id="f-amin" type="number" inputmode="numeric" min="0" placeholder="최소" aria-label="연식 최소 (년)"><span>~</span><input id="f-amax" type="number" inputmode="numeric" min="0" placeholder="최대" aria-label="연식 최대 (년)"><span>년</span></div></div>

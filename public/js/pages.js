@@ -2,11 +2,11 @@ import { SCORE } from '/shared/score.js';
 import { VERSION, has, GRADES, ORDER, NEED, AREAS } from '/shared/rules.js';
 import { esc, won, pct } from './util.js';
 import { DATA, UPDATES, ALL, ASSUMED } from './data.js';
-import { SORTS, PER, st, listed, match, count } from './state.js';
-import { jejuCard, jejuPage } from './jeju.js';
+import { SORTS, PER, st, listed, match, active, count } from './state.js';
+import { jejuCard, regionNow, jejuPage } from './jeju.js';
 import { planPage, planCard } from './plan.js';
 import { reportPage } from './report.js';
-import { dot, badge, LEVELS, level, lv, signals, leaks, lack, pipeHref, stack, NODATA, empty, head, bar, blockMap, blockPanel, clueBars, donut, CAP } from './parts.js';
+import { dot, badge, LEVELS, level, lv, signals, leaks, pipeHref, stack, NODATA, empty, head, bar, blockMap, mapKey, mapTabs, blockName, blockFacts, blockStacks, gradeStrip, reason, rankOf, clueBars, missBars } from './parts.js';
 
 const why = o => o.repeat ? '반복 사고가 확인되어 강한 신호로 봅니다.' + (o.n > 1 ? ` 다른 영역의 신호도 ${o.n - 1}개 있습니다.` : '')
   : o.n >= 2 ? `서로 다른 평가 영역에서 신호 ${o.n}개가 겹쳤습니다.` : o.n === 1 ? '평가 영역 한 곳에서 신호가 확인됐습니다.'
@@ -32,34 +32,32 @@ function updateAlert() { // 새 자료로 등급이 바뀐 관로가 있을 때�
     <ul class="more" id="upd-more"${st.updOpen ? '' : ' hidden'}>${UPDATES.map(({ now, was, keys }) => `<li><a href="${pipeHref(now)}">${esc(now.id)}</a><span class="nw">${now.block}블록</span><span class="ch">${badge(was)}<i aria-label="에서">→</i>${badge(now)}</span><span>${keys.map(k => `${AREAS[k] || k} ${esc(val(was, k))} → ${esc(val(now, k))}`).join(', ')}</span></li>`).join('')}</ul></section>`;
 }
 function home() {
-  const a = st.view, free = ALL.filter(o => match(o, 'block')), top = a.filter(o => o.grade === 'p').slice(0, 6);
-  const kpi = g => `<a class="kpi" href="#/list" data-set="grade:${g}"><span>${dot(g)}${GRADES[g].short}</span><b>${count(a, g)}</b><small>${pct(count(a, g), a.length)}</small></a>`;
-  const P = count(a, 'p');
-  return head('정비 필요성 요약', `${esc(DATA.asOf)} 기준${a.length < ALL.length ? `, ${st.F.block}블록 관로 ${a.length}개` : ''}${UPDATES.length && st.updHidden ? ` <button class="link small again2" data-act="upd-show">업데이트 ${UPDATES.length}건 다시 보기</button>` : ''}`) +
-  updateAlert() + `<div class="grid top2">
-    <section class="card"><header><h2>블록 지도</h2><div class="legend"><span>우선 현장확인 비율</span><span>0% <i class="ramp"></i> ${CAP}% 이상</span></div></header>${blockMap(free)}<p class="note mapnote"><span>${st.F.block ? '' : '블록을 누르면 그 블록의 요약을 봅니다. '}블록 경계는 예시이며 실제 급수 구역이 아닙니다.</span>${st.F.block ? '<button class="link small" data-zone="">전체 블록 보기</button>' : ''}</p></section>
-    <section class="card" aria-live="polite">${blockPanel(free)}</section>
+  const a = st.view, free = ALL.filter(o => match(o, 'block')), P = count(a, 'p'), top = a.filter(o => o.grade === 'p').slice(0, 5), b = st.F.block;
+  return head('정비 필요성 요약', `${esc(DATA.asOf)} 기준${b ? `, ${blockName(b)}만 보는 중 <button class="link small again2" data-zone="">전체 블록 보기</button>` : ''}${UPDATES.length && st.updHidden ? ` <button class="link small again2" data-act="upd-show">업데이트 ${UPDATES.length}건 다시 보기</button>` : ''}`) +
+  updateAlert() + gradeStrip(a) + `<div class="grid top2">
+    <section class="card"><header><h2>구좌·성산 블록</h2>${mapTabs()}</header>${blockMap(free)}<div class="mapnote">${mapKey()}</div><p class="note mapn">${st.map === 'rate' && regionNow ? `구좌·성산 전체 <b>${regionNow[1]}%</b>는 ${regionNow[2]}년 실제 유수율이고, 블록별 수치는 가상입니다. ` : '관로 자료는 샘플입니다. '}블록 경계는 예시이며 실제 급수 구역이 아닙니다.</p>${b ? blockFacts(b) : ''}</section>
+    <section class="card first" aria-live="polite"><header><h2>먼저 확인할 관로</h2>${b ? `<button class="chip bc" data-zone="" aria-label="${blockName(b)} 선택 해제"><span>${blockName(b)}</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#CBD3D9"/><path d="m5.5 5.5 5 5m0-5-5 5" stroke="#262B2F" stroke-width="1.3" stroke-linecap="round"/></svg></button>` : '<span class="mute small">전체 블록</span>'}</header>${scoreLegend()}${top.length ? `<ol>${top.map(o => `<li${risk(o)}><a href="${pipeHref(o)}"><b class="rk">${rankOf(o)}</b><span class="who"><span><b class="id">${esc(o.id)}</b> <span class="mute small">${o.block}블록 ${esc(o.loc)}</span></span>${reason(o)}</span><span class="sco nw">${scoreCell(o)}</span><span class="go" aria-hidden="true">›</span></a></li>`).join('')}</ol><a class="btn pri" href="#/list" data-set="grade:p">${b ? b + '블록 ' : ''}우선 현장확인 ${P}건 모두 보기</a>` : `<p class="none">${a.length ? '우선 현장확인 후보가 없습니다' : '표시할 자료가 없습니다'}</p>`}</section>
   </div>
-  <div class="grid two">
-    <section class="card col"><header><h2>등급별 관로</h2></header><div class="donut">${donut(a)}<div class="kpis">${ORDER.map(kpi).join('')}</div></div></section>
+  <div class="grid three">
+    <section class="card col"><header><h2>블록별 등급 분포</h2></header>${blockStacks(free)}</section>
     <section class="card col"><header><h2>어떤 문제가 많았나</h2></header>${a.length ? clueBars(a) : NODATA}</section>
-  </div>
-  <section class="card"><header><h2>먼저 확인할 관로</h2>${P ? `<a class="link small" href="#/list" data-set="grade:p">${P}건 모두 보기</a>` : ''}</header>
-    ${top.length ? table(top) : `<p class="none">${a.length ? '우선 현장확인 후보가 없습니다' : '표시할 자료가 없습니다'}</p>`}</section>${jejuCard()}`;
+    <section class="card col"><header><h2>어떤 자료가 비었나</h2><a class="link small" href="#/quality"${b ? ` data-set="block:${b}"` : ''}>자료 품질 보기</a></header>${a.length ? missBars(a) : NODATA}</section>
+  </div>${jejuCard()}`;
 }
 const table = (rows, blk = true) => `<div class="subrow"><p class="sub">관로를 누르면 상세 페이지로 이동합니다</p>${scoreLegend()}</div><div class="scroll"><table class="list"><thead><tr><th>관로번호</th>${scoreTh()}<th class="mat">관종, 관경</th><th>신호</th><th class="num lk">누수·파손</th>${blk ? '<th class="hide">블록</th>' : ''}<th class="go"></th></tr></thead><tbody>${rows.map(o =>
   `<tr${risk(o)} data-go="${pipeHref(o)}"><td><a class="id" href="${pipeHref(o)}">${esc(o.id)}</a><small class="loc2">${esc(o.loc)}</small></td><td class="num nw">${scoreCell(o)}</td><td class="mat">${esc(o.mat)} <span class="nw">${o.dia}mm</span></td><td>${signals(o)}</td><td class="num nw lk">${leaks(o)}</td>${blk ? `<td class="hide nw">${o.block}블록</td>` : ''}<td class="go" aria-hidden="true">›</td></tr>`).join('')}</tbody></table></div>`;
 
 function list() {
   const pool = ALL.filter(o => match(o, 'grade')), a = listed(), last = Math.max(1, Math.ceil(a.length / PER)); st.pg = Math.min(st.pg, last);
-  const h = head('정비 필요성 검토 후보 목록', '관로를 누르면 판단 근거와 없는 자료를 볼 수 있습니다.', `<button class="btn" id="csv"${st.view.length ? ` title="현재 결과 ${st.view.length}건을 저장합니다"` : ' disabled title="내보낼 결과가 없습니다"'}>CSV 내보내기</button>`);
+  const h = head('정비 필요성 검토 후보 목록', '관로를 누르면 판단 근거와 없는 자료를 볼 수 있습니다.', `<button class="btn" id="csv"${st.view.length ? ` title="현재 결과 ${st.view.length}건을 저장합니다"` : ' disabled title="내보낼 결과가 없습니다"'}>CSV 내보내기${st.view.length ? ` <span class="cnt">${st.view.length}건</span>` : ''}</button>`);
   const tabs = `<div class="tabs" role="group" aria-label="등급별 보기"><button data-grade="" aria-pressed="${!st.F.grade}">전체<b>${pool.length}</b></button>${ORDER.map(g => `<button data-grade="${g}" aria-pressed="${st.F.grade === g}">${GRADES[g].short}<b>${count(pool, g)}</b></button>`).join('')}</div>`;
   const top = `<div class="sortbar"><span class="total" role="status"><b>총 관로 <i>${a.length}</i>건</b></span>
     <div class="sorts" role="group" aria-label="정렬 기준"><b>정렬 기준</b>${Object.keys(SORTS).map(k => `<button data-sort="${k}" aria-pressed="${st.sort === k}">${SORTS[k][0]}</button>`).join('')}</div></div>`;
   if (!a.length) return h + (pool.length ? tabs : '') + top + empty;
   const nav = last > 1 ? `<nav class="pages" aria-label="쪽 이동"><button data-page="${st.pg - 1}"${st.pg === 1 ? ' disabled' : ''}>이전</button>${Array.from({ length: last }, (_, i) => `<button data-page="${i + 1}"${st.pg === i + 1 ? ' aria-current="page"' : ''} aria-label="${i + 1}쪽">${i + 1}</button>`).join('')}<button data-page="${st.pg + 1}"${st.pg === last ? ' disabled' : ''}>다음</button></nav>` : '';
-  return h + tabs + top + `<section class="card">${scoreLegend()}<div class="scroll"><table class="all"><thead><tr><th>관로번호</th><th>결과 등급</th>${scoreTh()}<th class="hide">블록</th><th class="hide">위치</th><th class="mat">관종, 관경</th><th class="num hide">연식</th><th>신호</th><th class="num">누수·파손</th><th class="num hide">수용가</th><th class="hide">자료</th><th class="go"></th></tr></thead><tbody>${a.slice((st.pg - 1) * PER, st.pg * PER).map(o =>
-    `<tr${risk(o)} data-go="${pipeHref(o)}"><td><a class="id" href="${pipeHref(o)}">${esc(o.id)}</a><small class="loc2">${esc(o.loc)}</small></td><td>${badge(o)}</td><td class="num nw">${scoreCell(o)}</td><td class="hide nw">${o.block}블록</td><td class="hide nw">${esc(o.loc)}</td><td class="mat">${esc(o.mat)} <span class="nw">${o.dia}mm</span></td><td class="num hide nw">${o.age === null ? '<span class="mute">없음</span>' : o.age + '년'}</td><td>${signals(o)}</td><td class="num nw">${has(o.leaks) ? (o.leaks ? o.leaks + '건' : '<span class="mute">0건</span>') : '<span class="mute">없음</span>'}</td><td class="num hide">${won(o.homes)}</td><td class="hide nw">${lack(o)}</td><td class="go" aria-hidden="true">›</td></tr>`).join('')}</tbody></table></div>${nav}</section>`;
+  const pri = st.sort === 'pri';
+  return h + tabs + top + `<section class="card"><div class="subrow"><p class="sub">${pri ? '등급, 누수·파손 횟수, 노후도, 관경, 수용가 순으로 매긴 순위입니다' : '관로를 누르면 상세 페이지로 이동합니다'}</p>${scoreLegend()}</div><div class="scroll"><table class="all"><thead><tr>${pri ? '<th class="num rk">순위</th>' : ''}<th>관로번호</th><th>결과 등급</th><th>판단 근거</th>${scoreTh()}<th class="c-loc">위치</th><th class="c-mat">관종, 관경</th><th class="num c-age">연식</th><th class="num c-home">수용가</th><th class="go"></th></tr></thead><tbody>${a.slice((st.pg - 1) * PER, st.pg * PER).map(o =>
+    `<tr${risk(o)} data-go="${pipeHref(o)}">${pri ? `<td class="num rk">${rankOf(o)}</td>` : ''}<td><a class="id" href="${pipeHref(o)}">${esc(o.id)}</a><small class="loc2">${o.block}블록 ${esc(o.loc)}</small></td><td>${badge(o)}</td><td class="c-why">${reason(o)}</td><td class="num nw">${scoreCell(o)}</td><td class="c-loc nw">${o.block}블록 ${esc(o.loc)}</td><td class="c-mat nw">${esc(o.mat)} ${o.dia}mm</td><td class="num c-age nw">${o.age === null ? '<span class="mute">없음</span>' : o.age + '년'}</td><td class="num c-home">${won(o.homes)}</td><td class="go" aria-hidden="true">›</td></tr>`).join('')}</tbody></table></div>${nav}</section>`;
 }
 // 간접평가 점수 계산 내역. 관로 상세와 평가 기준의 원문 예시가 같이 쓴다
 const stName = g => `${SCORE.STATES[g][0]}등급 ${SCORE.STATES[g][1]}`; // 원문 표기. CSV에 쓴다
@@ -111,7 +109,7 @@ function pipe(id) {
   const seq = st.view.includes(o) ? listed() : ALL, i = seq.indexOf(o), b = DATA.blocks[o.block], na = '<span class="na"><span>자료 없음</span></span>';
   const val = (v, u = '') => has(v) ? esc(v) + u : na;
   const ev = (k, input) => `<tr${o.sig[k] ? '' : ' class="quiet"'}><td><b>${AREAS[k]}</b></td><td>${input}</td><td>${o.sig[k] ? lv(level(o, k)) : (k === 'supply' ? false : !has(o[k])) ? '평가 불가' : '<span class="mute nw">신호 없음</span>'}</td></tr>`;
-  return `<a class="back" href="#/list">← 후보 목록</a>` + head(esc(o.id), `${esc(o.loc)}, ${o.block}블록`,
+  return `<a class="back" href="#/list">← 후보 목록${active().length ? ` <span class="small">(검색조건 ${active().length}개 유지)</span>` : ''}</a>` + head(esc(o.id), `${esc(o.loc)}, ${o.block}블록`,
     `<div style="display:flex;gap:8px;align-items:center"><span class="mute small" style="margin-right:4px">${seq.length}건 중 ${i + 1}번째</span>${i > 0 ? `<a class="btn" href="${pipeHref(seq[i - 1])}">이전 관로</a>` : ''}${i < seq.length - 1 ? `<a class="btn" href="${pipeHref(seq[i + 1])}">다음 관로</a>` : ''}</div>`) +
   `<div class="verdict"><div><span class="grade">${dot(o.grade)}${GRADES[o.grade].name}</span><p>${why(o)}</p><p class="mute">후속 조치: ${GRADES[o.grade].next}</p></div>
     <div class="fill"><span class="mute small">자료 충족도</span><br><b>${o.full}%</b>${o.miss.length ? `<br><span class="small">없는 자료: ${o.miss.map(k => NEED[k]).join(', ')}</span>` : ''}</div>${(r => `<button class="fill sc" data-act="score"><span class="mute small">노후도 점수${ASSUMED.size ? '(가상)' : ''}</span><br><b>${r.ok ? SCORE.text(r) + '점' : '산출 보류'}</b><br><span class="small">${r.ok ? lightName(r.grade) : '사유 보기'}</span></button>`)(o.sc)}</div>
@@ -126,18 +124,18 @@ function pipe(id) {
       <div><dt>노후도</dt><dd>${o.sc.ok ? `${lightName(o.sc.grade)} ${SCORE.text(o.sc)}점${ASSUMED.size ? '(가상)' : ''}` : '산출 보류'}</dd></div>
       <div><dt>공급 영향</dt><dd>${o.dia}mm ${esc(o.use)}, 수용가 ${won(o.homes)}가구</dd></div>
       <div><dt>시공·단수 영향</dt><dd>${esc(o.road)}, 대체 공급경로 ${esc(o.alt)}, 예상 공사비 ${won(o.cost)}백만 원(가정)</dd></div></dl></section>
-    ${b ? `<section class="card"><header><h2>${o.block}블록 유수율</h2><a class="link small" href="#/block/${o.block}">자세히 보기</a></header><span class="big">${b.rate}%</span><p class="note" style="margin-top:4px">블록 전체 수치로, 이 관로의 등급에는 반영하지 않았습니다.</p></section>` : ''}</div></div>${planCard(o)}${scoreCard(o)}`;
+    ${b ? `<section class="card"><header><h2>${o.block}블록 유수율${b.assumed ? '(가상)' : ''}</h2><a class="link small" href="#/block/${o.block}">자세히 보기</a></header><span class="big">${b.rate}%</span><p class="note" style="margin-top:4px">블록 전체 수치로, 이 관로의 등급에는 반영하지 않았습니다.</p></section>` : ''}</div></div>${planCard(o)}${scoreCard(o)}`;
 }
 function blockPage(b) {
   const d = DATA.blocks[b], keys = Object.keys(DATA.blocks);
   if (!d) return `<div class="card empty"><b>블록을 찾을 수 없습니다</b><p>${esc(b)}</p><a class="btn" href="#/">요약으로</a></div>`;
   const a = ALL.filter(o => o.block === b), P = count(a, 'p'), top = a.filter(o => o.grade === 'p').slice(0, 8), lackN = a.filter(o => o.miss.length).length;
   const miss = Object.keys(NEED).map(k => [NEED[k], a.filter(o => o.miss.includes(k)).length, k]).sort((x, y) => y[1] - x[1]), max = Math.max(1, ...miss.map(m => m[1]));
-  return `<a class="back" href="#/">← 요약</a>` + head(`${b}블록`, `관로 ${a.length}개 중 우선 현장확인 후보 ${P}건, 반복 사고 ${a.filter(o => o.repeat).length}건이 있습니다.`,
+  return `<a class="back" href="#/">← 요약</a>` + head(blockName(b), `관로 ${a.length}개 중 우선 현장확인 후보 ${P}건, 반복 사고 ${a.filter(o => o.repeat).length}건이 있습니다.`,
     `<div style="display:flex;gap:8px">${keys.filter(k => k !== b).map(k => `<a class="btn" href="#/block/${k}">${k}블록</a>`).join('')}<a class="btn pri" href="#/list" data-set="*,block:${b}">관로 ${a.length}개 목록</a></div>`) +
   `<div class="grid two">
-    <section class="card"><header><h2>운영 지표</h2><span class="mute small">블록 단위 참고 정보, 등급 미반영</span></header><div class="scroll"><table><thead><tr><th>블록</th><th style="width:42%">유수율</th><th class="num">야간최소유량</th><th class="num">추정누수량</th></tr></thead><tbody>${keys.map(k => { const x = DATA.blocks[k];
-      return `<tr class="${k === b ? 'now' : 'quiet'}"><td class="nw">${k}블록</td><td><div class="row" style="grid-template-columns:1fr 50px"><div class="track"><i${k === b ? '' : ' class="f-m"'} style="width:${x.rate}%"></i></div><span class="num">${x.rate}%</span></div></td><td class="num nw">${x.night}㎥/h</td><td class="num nw">${won(x.leak)}㎥/일</td></tr>`; }).join('')}</tbody></table></div></section>
+    <section class="card"><header><h2>운영 지표</h2><span class="mute small">${d.assumed ? '가상 수치, ' : ''}등급에는 반영하지 않음</span></header><div class="scroll"><table><thead><tr><th>블록</th><th style="width:42%">유수율</th><th class="num">야간최소유량</th><th class="num">추정누수량</th></tr></thead><tbody>${keys.map(k => { const x = DATA.blocks[k];
+      return `<tr class="${k === b ? 'now' : 'quiet'}"><td class="nw">${blockName(k)}</td><td><div class="row" style="grid-template-columns:1fr 50px"><div class="track"><i${k === b ? '' : ' class="f-m"'} style="width:${x.rate}%"></i></div><span class="num">${x.rate}%</span></div></td><td class="num nw">${x.night}㎥/h</td><td class="num nw">${won(x.leak)}㎥/일</td></tr>`; }).join('')}</tbody></table></div></section>
     <section class="card"><header><h2>관로 등급</h2></header>${a.length ? stack(a) : NODATA}<dl class="gr">${ORDER.map(g => `<div><dt>${dot(g)}${GRADES[g].short}</dt><dd>${count(a, g)}건 <span class="mute small">${pct(count(a, g), a.length)}</span></dd></div>`).join('')}</dl></section>
     <section class="card" style="display:flex;flex-direction:column"><header><h2>어떤 문제가 많았나</h2></header>${clueBars(a, `*,block:${b},`)}</section>
     <section class="card"><header><h2>없는 자료</h2><span class="mute small">관로 ${lackN}개</span></header><div class="rows">${miss.map(([t, n]) => bar(t, n, max, n + '건', 'f-d').replace('class="row"', 'class="row" style="grid-template-columns:96px 1fr 40px"')).join('')}</div></section>
