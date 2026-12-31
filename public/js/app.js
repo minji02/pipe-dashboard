@@ -1,7 +1,7 @@
 import { VERSION, GRADES, ORDER, NEED } from '/shared/rules.js';
 import { $, esc } from './util.js';
 import { DATA, ALL } from './data.js';
-import { blank, st, DETAIL, keep, SIGS, match, active } from './state.js';
+import { blank, st, keep, SIGS, match, active } from './state.js';
 import { blockName } from './parts.js';
 import { PAGES, pipe, blockPage, store } from './pages.js';
 import { exportCsv } from './csv.js';
@@ -28,7 +28,7 @@ function render() {
   $('#nav').innerHTML = [['업무', ['', 'list', 'plan', 'quality']], ['참고', ['jeju', 'criteria']]].map(([h, ks]) => `<h2>${h}</h2><ul>${ks.map(k => `<li><a class="nav" href="#/${k}" title="${PAGES[k].name}" aria-label="${PAGES[k].name}"${page === PAGES[k] || (page === PAGES.report && k === 'plan') || (!page && k === (r.p === 'block' ? '' : 'list')) ? ' aria-current="page"' : ''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PAGES[k].icon}</svg><span>${PAGES[k].name.replace(' 시뮬레이션', '<i class="nl"> 시뮬레이션</i>')}</span></a></li>`).join('')}</ul>`).join('');
   for (const [k, el] of Object.entries(INPUT)) if (el.value !== st.F[k]) el.value = st.F[k];
   for (const k of ['grade', 'block', 'mat', 'sig', 'dmin', 'dmax', 'amin', 'amax']) INPUT[k].classList.toggle('on', st.F[k] !== '');
-  keep.save(); const inner = DETAIL.filter(k => st.F[k] !== '' && !(k === 'sig' && r.p !== 'list')).length; $('#fmore').hidden = !st.more; $('#more').setAttribute('aria-expanded', st.more); $('#more').firstElementChild.textContent = st.more ? '상세 필터 닫기' : '상세 필터'; $('#more i').textContent = inner || ''; $('#more').classList.toggle('on', inner > 0);
+  keep.save();
   const on = active(); $('#applied').hidden = !on.length;
   $('#applied').innerHTML = `<b>적용된 검색조건<i>${on.length}</i></b><button class="again" data-act="reset" aria-label="검색조건 초기화" title="초기화"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg></button>` +
     on.map(([k, v]) => `<button class="chip" data-clear="${k}" aria-label="${esc(LABEL[k](v))} 조건 해제"><span>${esc(LABEL[k](v))}</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#CBD3D9"/><path d="m5.500 5.500 5 5m0-5-5 5" stroke="#262B2F" stroke-width="1.300" stroke-linecap="round"/></svg></button>`).join('') + (st.F.amin !== '' || st.F.amax !== '' ? '<small>매설연도가 없는 관로는 제외됩니다</small>' : '');
@@ -65,7 +65,6 @@ document.addEventListener('click', e => {
   if (b('#skip')) { e.preventDefault(); $('#main').focus(); }
   else if (b('#csv')) exportCsv();
   else if (b('[data-act=score]')) { const c = $('#score'); c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); c.focus({ preventScroll: true }); }
-  else if (b('#more')) { st.more = !st.more; render(); }
   else if ((x = b('[data-map]'))) { st.map = x.dataset.map; render(); $(`[data-map=${st.map}]`).focus({ preventScroll: true }); }
   else if (b('[data-act=upd]')) { st.updOpen = !st.updOpen; render(); $('.bar1').focus({ preventScroll: true }); }
   else if (b('[data-act=upd-close]')) { st.updHidden = true; st.updOpen = false; store.set(DATA.asOf); render(); $('[data-act=upd-show]').focus({ preventScroll: true }); }

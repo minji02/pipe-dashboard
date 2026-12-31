@@ -10,6 +10,8 @@
   "unitCase": { "name": "신규 노후 상수관망 정비 4개 사업", "src": "fund", "cost": 1836, "km": 295.2, "parts": [["영평 중블록", 75.1], ["동홍·삼매봉 중블록", 71.2], ["사라·별도봉 중블록", 71.0], ["남원 대블록", 77.9]] },
   "benefitCase": { "name": "동지역(서부) 현대화사업", "area": "오라동·연동·노형동", "src": "result", "period": "2020~2025년", "cost": 698, "benefit": 128, "before": 44.2, "after": 89 },
   "projects": [["동지역(서부) 현대화사업", "2020~2025년", 698, 59.4], ["애월읍 노후상수관망 정비", "2023~2026년", 249, null], ["구좌·성산 노후상수관망 정비", "2024~2029년", 460, null], ["신규 4개 사업(영평, 동홍·삼매봉, 사라·별도봉, 남원)", "2030년까지", 1836, 295.2]],
+  "costNote": "신규 4개 사업은 보도 기준 1,836억 원이며, 제주도의회 회의록에는 1,837억 원으로 적힌 것으로 알려져 있다(회의록 원문 미확인).",
+  "material": { "src": "jnews", "area": "구좌·성산", "name": "PE관", "rate": 88.6 },
   "sources": {
     "pipe": ["한국수자원공사 국가상수도 관로 현황(2024)", "https://www.data.go.kr/data/15118020/fileData.do"],
     "main": ["한국수자원공사 국가상수도 배수관(2024)", "https://www.data.go.kr/data/15118043/fileData.do"],
@@ -19,6 +21,7 @@
     "fund": ["헤드라인제주, 노후 상수관망 정비 국비 확보(2024.10)", "https://www.headlinejeju.co.kr/news/articleView.html?idxno=555323"],
     "result": ["제주도민일보, 동지역 현대화사업 성과(2025.11)", "https://www.jejudomin.co.kr/news/articleView.html?idxno=315382"],
     "region": ["제주의소리, 2023년 지역별 유수율(2025)", "https://www.jejusori.net/news/articleView.html?idxno=433524"],
+    "jnews": ["제주뉴스, 제주 상수도 위기 진단 4부(2026.11). 제주도 상수도 중장기경영관리계획 인용", "https://www.jejunews.biz/news/articleView.html?idxno=107202"],
     "west": ["헤드라인제주, 제주 유수율 목표와 동지역 사업 계획", "https://www.headlinejeju.co.kr/news/articleView.html?idxno=536198"],
     "stat": ["워터저널, 2024년 상수도 통계", "https://www.waterjournal.co.kr/news/articleView.html?idxno=85573"]
   }

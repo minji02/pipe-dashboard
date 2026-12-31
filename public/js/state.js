@@ -6,8 +6,7 @@ const SORTS = { pri: ['우선순위순', () => 0], id: ['관로번호순', (a, b
   // 관종마다 등급 기준 점수가 달라 등급(Ⅲ 먼저)을 앞세우고, 같은 등급은 낮은 점수부터. 산출 보류는 맨 뒤
   sc: ['노후도순', (a, b) => (b.sc.grade ?? 0) - (a.sc.grade ?? 0) || (a.sc.score ?? 0) - (b.sc.score ?? 0)] };
 const PER = 20;
-const st = { F: blank(), sort: 'pri', pg: 1, view: [], more: false, map: 'rate', updOpen: false, updHidden: false }; // 필터, 정렬, 쪽, 현재 결과, 상세 필터 열림, 지도 보기, 업데이트 알림
-const DETAIL = ['sig', 'mat', 'dmin', 'dmax', 'amin', 'amax']; // 상세 필터 안에 접어 두는 조건
+const st = { F: blank(), sort: 'pri', pg: 1, view: [], map: 'rate', updOpen: false, updHidden: false }; // 필터, 정렬, 쪽, 현재 결과, 지도 보기, 업데이트 알림
 // 목록 조건은 새로고침해도 남도록 이 탭에만 저장한다
 const KEEP = 'pipe-list-v1', keep = { save: () => { try { sessionStorage.setItem(KEEP, JSON.stringify({ F: st.F, sort: st.sort, pg: st.pg })); } catch {} },
   load: () => { try { const v = JSON.parse(sessionStorage.getItem(KEEP)); if (!v) return; for (const k in st.F) if (typeof v.F?.[k] === 'string') st.F[k] = v.F[k]; if (SORTS[v.sort]) st.sort = v.sort; if (v.pg > 0) st.pg = v.pg; } catch {} } };
@@ -26,4 +25,4 @@ const match = (o, skip) => {
 const active = () => Object.entries(st.F).filter(([, v]) => v !== '');
 const count = (a, g) => a.filter(o => o.grade === g).length;
 
-export { blank, SORTS, PER, st, DETAIL, keep, listed, SIGS, match, active, count };
+export { blank, SORTS, PER, st, keep, listed, SIGS, match, active, count };
